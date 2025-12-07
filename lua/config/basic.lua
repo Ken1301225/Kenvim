@@ -22,7 +22,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
         -- 保存当前缓冲区位置，防止跳转影响
         local file = vim.fn.expand("<afile>")
         -- 调用系统 feh 打开
-        vim.fn.jobstart({"feh", file}, {detach = true})
+        vim.fn.jobstart({"zathura", file}, {detach = true})
         -- 关闭当前 buffer
         vim.cmd("bdelete!")
     end

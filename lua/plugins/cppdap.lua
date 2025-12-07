@@ -1,38 +1,51 @@
 return {
 	"mfussenegger/nvim-dap",
-    dependencies = {
-        {'theHamsta/nvim-dap-virtual-text',
-            config = function (_,opts)
-                require("nvim-dap-virtual-text").setup(opts)
-            end
-        },
-        {
-            "rcarriga/nvim-dap-ui",
-            config = function (_,opts)
-                require("dapui").setup(opts)
+	dependencies = {
+		{
+			"theHamsta/nvim-dap-virtual-text",
+			config = function(_, opts)
+				require("nvim-dap-virtual-text").setup(opts)
+			end,
+		},
+		{
+			"rcarriga/nvim-dap-ui",
+			opts = {
+				layouts = {
+					{
+						elements = {
+							"scopes",
+						},
+						size = 25,
+						position = "left",
+					},
+					{
+						elements = { "repl", "console" },
+						size = 10,
+						position = "bottom",
+					},
+				},
+			},
+			config = function(_, opts)
+				require("dapui").setup(opts)
             end,
-            dependencies = {"nvim-neotest/nvim-nio"},
-            keys={
-                {"<leader>du","<cmd>lua require('dapui').toggle()<CR>",desc = "Debug toggle ui"}
-            }
-
-        },
-        {
-            "mfussenegger/nvim-dap-python",
-            config = function (_,opts)
-                require("dap-python").setup("/home/ken/miniconda3/envs/ml/bin/python")
-            end
-        }
-    },
+			dependencies = { "nvim-neotest/nvim-nio" },
+			keys = {
+				{ "<leader>du", "<cmd>lua require('dapui').toggle()<CR>", desc = "Debug toggle ui" },
+			},
+		},
+		{
+			"mfussenegger/nvim-dap-python",
+			config = function(_, opts)
+				require("dap-python").setup("/home/ken/miniconda3/envs/ml/bin/python")
+			end,
+		},
+	},
 	config = function()
 		local dap = require("dap")
 		dap.adapters.cppdbg = {
 			id = "cppdbg",
 			type = "executable",
-			command = "D:\\cpptools\\cpptools-windows-x64\\extension\\debugAdapters\\bin\\OpenDebugAD7.exe",
-			options = {
-				detached = false,
-			},
+			command = "/home/ken/.local/share/cpptools/extension/debugAdapters/bin/OpenDebugAD7",
 		}
 		dap.configurations.cpp = {
 			{
@@ -44,8 +57,13 @@ return {
 				end,
 				cwd = "${workspaceFolder}",
 				stopAtEntry = true,
-                MIMode = "gdb",
-                miDebuggerPath = "D:\\true_code\\mingwnew\\mingw64\\bin\\gdb.exe",
+				setupCommands = {
+					{
+						text = "-enable-pretty-printing",
+						description = "enable pretty printing",
+						ignoreFailures = false,
+					},
+				},
 			},
 			{
 				name = "Attach to gdbserver :1234",
@@ -58,6 +76,13 @@ return {
 				program = function()
 					return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
 				end,
+				setupCommands = {
+					{
+						text = "-enable-pretty-printing",
+						description = "enable pretty printing",
+						ignoreFailures = false,
+					},
+				},
 			},
 		}
 		setupCommands = {
@@ -67,15 +92,17 @@ return {
 				ignoreFailures = false,
 			},
 		}
+
 		dap.configurations.c = dap.configurations.cpp
 		dap.configurations.rust = dap.configurations.cpp
 	end,
-    keys ={
-         {"<leader>db","<cmd>:DapToggleBreakpoint<CR>",desc = "Debug set breakpoint"},
-         {"<leader>dn","<cmd>:DapNew<CR>",desc = "Debug start"},
-         {"<leader>dc","<cmd>:DapContinue<CR>",desc = "Debug continue"},
-         {"<leader>do","<cmd>:DapStepOver<CR>",desc = "Debug stepover"},
-         {"<leader>di","<cmd><DapInto<CR>",desc = "Debug into"},
-         {"<leader>dq","<cmd>:lua require('dap').terminate()<CR>",desc = "debug quit"}
-    }
+	keys = {
+		{ "<leader>db", "<cmd>:DapToggleBreakpoint<CR>", desc = "Debug set breakpoint" },
+		{ "<leader>dn", "<cmd>:DapNew<CR>", desc = "Debug start" },
+		{ "<F1>", "<cmd>:DapContinue<CR>", desc = "Debug continue" },
+		{ "<F2>", "<cmd>:DapStepOver<CR>", desc = "Debug stepover" },
+		{ "<F3>", "<cmd><DapInto<CR>", desc = "Debug into" },
+		{ "<leader>dq", "<cmd>:lua require('dap').terminate()<CR>", desc = "debug quit" },
+		{ "<leader>dw", '<cmd>lua require("dapui").float_element("watches")<CR>', desc = "debug window" },
+	},
 }
